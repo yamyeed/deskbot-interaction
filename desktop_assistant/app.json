@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "id": "local.desktop_assistant",
+  "name": "桌面智能助手",
+  "version": "0.1.0",
+  "requires_watcherobot": ">=0.1.10,<0.2",
+  "dependencies": [],
+  "description": "Interaction layer for calendar planning and meeting notes.",
+  "author": "Local Developer",
+  "icon": "icon.svg"
+}
