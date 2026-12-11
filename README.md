@@ -1,39 +1,54 @@
-# 0919deskbot
+# Deskbot Interaction
 
-#### 介绍
-{**以下是 Gitee 平台说明，您可以替换此简介**
-Gitee 是 OSCHINA 推出的基于 Git 的代码托管平台（同时支持 SVN）。专为开发者提供稳定、高效、安全的云端软件开发协作平台
-无论是个人、团队、或是企业，都能够用 Gitee 实现代码托管、项目管理、协作开发。企业项目请看 [https://gitee.com/enterprises](https://gitee.com/enterprises)}
+[![CI](https://github.com/yamyeed/deskbot-interaction/actions/workflows/ci.yml/badge.svg)](https://github.com/yamyeed/deskbot-interaction/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-#### 软件架构
-软件架构说明
+桌面智能助手交互层（WatcheRobot Application Interaction Layer）— 面向日程规划与会议纪要场景的交互状态机、端口抽象与安全确认边界。
 
+A clean, SDK-decoupled interaction skeleton for a desktop robot assistant handling schedule planning and meeting notes via explicit port interfaces and confirmation guardrails.
 
-#### 安装教程
+## 核心设计 / Architecture & Guardrails
 
-1.  xxxx
-2.  xxxx
-3.  xxxx
+- **Ports & Adapters (`assistant_interaction.ports`)**：交互管理骨架本身不耦合具体日程提取、规划、录音、转写或纪要生成实现，业务服务通过协议接口接入。
+- **手势与写回安全边界**：
+  - 手势（`swipe_left` / `swipe_right` / `open_palm_hold` / `palm_down`）需显式开启后才生效，且仅用于导航/详情/退出识别，不会自动创建、修改或删除日程，也不会触发录音。
+  - 日程写回必须经过 `confirmation.resolve`（`payload.accepted`）显式确认。
+  - 业务端口未接入时显式抛出 `IntegrationUnavailable`，返回可呈现的错误提示而非伪造结果。
 
-#### 使用说明
+## 目录结构 / Project Structure
 
-1.  xxxx
-2.  xxxx
-3.  xxxx
+```text
+desktop_assistant/
+├── app.json                          # WatcheRobot 应用清单
+├── app.py                            # Runtime 接入入口
+├── icon.svg
+├── README.md                         # 消息协议与事件字段详述
+├── assistant_interaction/
+│   ├── __init__.py
+│   ├── manager.py                    # InteractionManager 状态机与边界校验
+│   ├── models.py                     # 状态与事件数据模型
+│   └── ports.py                      # 外部业务服务端口定义
+└── tests/
+    └── test_interaction_manager.py   # 状态机与安全边界单元测试（5 用例）
+```
 
-#### 参与贡献
+## 快速验证 / Quick Test
 
-1.  Fork 本仓库
-2.  新建 Feat_xxx 分支
-3.  提交代码
-4.  新建 Pull Request
+交互状态机零外部依赖，可直接运行标准库单元测试：
 
+```bash
+cd desktop_assistant
+python3 -m unittest discover -s tests -v
+```
 
-#### 特技
+安装兼容的 WatcheRobot Runtime SDK 后，可在 `desktop_assistant/` 目录下启动：
 
-1.  使用 Readme\_XXX.md 来支持不同的语言，例如 Readme\_en.md, Readme\_zh.md
-2.  Gitee 官方博客 [blog.gitee.com](https://blog.gitee.com)
-3.  你可以 [https://gitee.com/explore](https://gitee.com/explore) 这个地址来了解 Gitee 上的优秀开源项目
-4.  [GVP](https://gitee.com/gvp) 全称是 Gitee 最有价值开源项目，是综合评定出的优秀开源项目
-5.  Gitee 官方提供的使用手册 [https://gitee.com/help](https://gitee.com/help)
-6.  Gitee 封面人物是一档用来展示 Gitee 会员风采的栏目 [https://gitee.com/gitee-stars/](https://gitee.com/gitee-stars/)
+```bash
+watcherobot app run
+```
+
+详细 JSON 消息协议见 [desktop_assistant/README.md](desktop_assistant/README.md)。
+
+## License
+
+[MIT](LICENSE)
